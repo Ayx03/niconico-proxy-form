@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Niconico 账号代注册信息收集</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #111827;
+      --primary-hover: #374151;
+      --accent: #b91c1c;
+      --accent-soft: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --success: #065f46;
+      --success-bg: #ecfdf5;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .header-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .jp-sub {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge-req {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-opt {
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background-color: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    input:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field.has-error input:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .field.has-error .error-msg {
+      display: block;
+    }
+
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .radio-option:has(input:checked) {
+      border-color: var(--primary);
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .custom-pw-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-left: 24px;
+    }
+
+    @media (max-width: 560px) {
+      .custom-pw-wrap {
+        margin-left: 0;
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      user-select: none;
+      margin-top: 4px;
+    }
+
+    .checkbox-label:has(input:checked) {
+      border-color: var(--primary);
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-inline {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-inline:hover {
+      background: #e5e7eb;
+    }
+
+    .output-card {
+      display: none;
+      margin-top: 20px;
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .output-card.visible {
+      display: block;
+    }
+
+    .output-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--success);
+    }
+
+    .output-pre {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 10px 0 14px;
+    }
+
+    .copy-status {
+      font-size: 0.85rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <h1>Niconico 账号代注册信息收集</h1>
+      <div class="alert-box">
+        <strong>⚠️ 重要提示：</strong>注册过程中，您填写的<strong>电子邮箱会收到一封来自 Niconico 的验证码邮件</strong>。提交信息后请保持邮箱可正常收信，并及时将收到的<strong>验证码</strong>提供给我们完成注册。
+      </div>
+    </div>
+
+    <form id="nicoForm" class="form-card" novalidate>
+      <!-- 01 电子邮件 -->
+      <div class="field" data-field="email">
+        <label class="field-label" for="email">
+          <span class="badge-req">必填</span>
+          <span>请填写电子邮件地址</span>
+          <span class="jp-sub">メールアドレス</span>
+        </label>
+        <input type="email" id="email" name="email" placeholder="请输入电子邮箱（例：example@gmail.com）" autocomplete="email" required />
+        <div class="hint">此题涉及隐私信息，请注意核实收集者身份。该邮箱需接收 Niconico 注册验证码。</div>
+        <div class="error-msg">请输入有效的半角电子邮箱地址。</div>
+      </div>
+
+      <!-- 02 密码 -->
+      <div class="field" data-field="password">
+        <div class="field-label">
+          <span class="badge-req">必填</span>
+          <span>密码</span>
+          <span class="jp-sub">半角英数記号 12〜32 字以内</span>
+        </div>
+        <div class="radio-stack">
+          <label class="radio-option">
+            <input type="radio" name="pwMode" value="auto" checked />
+            <span>由我们随机生成符合规则的密码并发送给您</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="pwMode" value="custom" />
+            <span>其他（自行指定密码）</span>
+          </label>
+          <div class="custom-pw-wrap">
+            <input type="text" id="customPassword" name="customPassword" placeholder="请输入 12〜32 位半角字母/数字/符号" disabled />
+            <button type="button" id="genPwBtn" class="btn-inline" disabled>🎲 生成示例密码</button>
+          </div>
+        </div>
+        <div class="hint">规则：半角字母、数字、符号，长度 12–32 个字符。</div>
+        <div class="error-msg">请输入 12〜32 位半角字母、数字或符号（不能包含空格或全角字符）。</div>
+      </div>
+
+      <!-- 03 昵称 -->
+      <div class="field" data-field="nickname">
+        <label class="field-label" for="nickname">
+          <span class="badge-req">必填</span>
+          <span>请填写昵称</span>
+          <span class="jp-sub">全半角問わず 2〜16 字以内</span>
+        </label>
+        <input type="text" id="nickname" name="nickname" minlength="2" maxlength="16" placeholder="请输入 2 到 16 个字符（全角/半角均可）" required />
+        <div class="hint">长度为 2 到 16 个字符，无论全角还是半角。</div>
+        <div class="error-msg">昵称长度需为 2 到 16 个字符。</div>
+      </div>
+
+      <!-- 04 出生年月日 -->
+      <div class="field" data-field="birthday">
+        <label class="field-label" for="birthday">
+          <span class="badge-req">必填</span>
+          <span>请选择出生年月日</span>
+          <span class="jp-sub">生年月日</span>
+        </label>
+        <input type="date" id="birthday" name="birthday" required />
+        <div class="hint">※ 生年月日は非公開です（出生日期不对外公开）。</div>
+        <div class="error-msg">请选择出生年月日。</div>
+      </div>
+
+      <!-- 05 性别 -->
+      <div class="field" data-field="gender">
+        <div class="field-label">
+          <span class="badge-req">必填</span>
+          <span>请选择性别</span>
+          <span class="jp-sub">性別</span>
+        </div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="gender" value="男性" />
+            <span>男性</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="gender" value="女性" />
+            <span>女性</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="gender" value="その他 其他" />
+            <span>その他 其他</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="gender" value="回答しない 不回答" checked />
+            <span>回答しない 不回答</span>
+          </label>
+        </div>
+        <div class="hint">※ 性別は非公開です（性别不对外公开）。</div>
+        <div class="error-msg">请选择性别选项。</div>
+      </div>
+
+      <!-- 06 活动通知邮件 -->
+      <div class="field" data-field="newsletter">
+        <div class="field-label">
+          <span class="badge-opt">选填</span>
+          <span>接收来自 NicoNico 的活动通知邮件</span>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="newsletter" name="newsletter" />
+          <span>是（接收通知邮件）</span>
+        </label>
+        <div class="hint">※ 不要な方はチェックを外してください（如果您不需要，请不勾选或取消勾选）。</div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">校验并生成代注册信息</button>
+        <button type="button" id="resetBtn" class="btn-secondary">清空重填</button>
+      </div>
+    </form>
+
+    <div id="outputCard" class="output-card">
+      <h2>✅ 信息校验通过，请复制以下内容发送给代注册人员（并留意邮箱验证码）：</h2>
+      <div id="outputText" class="output-pre"></div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="copyBtn" class="btn-primary" style="flex: 0 0 auto;">一键复制全部信息</button>
+        <button type="button" id="downloadBtn" class="btn-secondary">下载为 TXT</button>
+        <span id="copyStatus" class="copy-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('nicoForm');
+    const customPasswordInput = document.getElementById('customPassword');
+    const genPwBtn = document.getElementById('genPwBtn');
+    const outputCard = document.getElementById('outputCard');
+    const outputText = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function setError(fieldName, hasError) {
+      const el = document.querySelector(`[data-field="${fieldName}"]`);
+      if (el) el.classList.toggle('has-error', hasError);
+    }
+
+    form.querySelectorAll('input[name="pwMode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const isCustom = form.querySelector('input[name="pwMode"]:checked').value === 'custom';
+        customPasswordInput.disabled = !isCustom;
+        genPwBtn.disabled = !isCustom;
+        if (!isCustom) {
+          customPasswordInput.value = '';
+          setError('password', false);
+        } else {
+          customPasswordInput.focus();
+        }
+      });
+    });
+
+    genPwBtn.addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_+-=';
+      let pw = '';
+      for (let i = 0; i < 16; i++) {
+        pw += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      customPasswordInput.value = pw;
+      setError('password', false);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      copyStatus.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const pwMode = form.querySelector('input[name="pwMode"]:checked').value;
+      const customPw = customPasswordInput.value;
+      const nickname = document.getElementById('nickname').value.trim();
+      const birthday = document.getElementById('birthday').value;
+      const genderEl = form.querySelector('input[name="gender"]:checked');
+      const newsletterChecked = document.getElementById('newsletter').checked;
+
+      const emailValid = /^[\x21-\x7E]+@[\x21-\x7E]+\.[\x21-\x7E]+$/.test(email);
+      const pwValid = pwMode === 'auto' || /^[\x21-\x7E]{12,32}$/.test(customPw);
+      const nicknameValid = nickname.length >= 2 && nickname.length <= 16;
+      const birthdayValid = Boolean(birthday);
+      const genderValid = Boolean(genderEl);
+
+      setError('email', !emailValid);
+      setError('password', !pwValid);
+      setError('nickname', !nicknameValid);
+      setError('birthday', !birthdayValid);
+      setError('gender', !genderValid);
+
+      if (!emailValid || !pwValid || !nicknameValid || !birthdayValid || !genderValid) {
+        outputCard.classList.remove('visible');
+        const firstErr = document.querySelector('.field.has-error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const pwText =
+        pwMode === 'auto'
+          ? '由代注册随机生成符合规则的密码并发送'
+          : customPw;
+
+      const summary = [
+        '【Niconico 账号代注册信息】',
+        `1. 电子邮箱 (メールアドレス): ${email}`,
+        `2. 密码: ${pwText}`,
+        `3. 昵称 (ニックネーム): ${nickname}`,
+        `4. 出生年月日 (生年月日): ${birthday}`,
+        `5. 性别 (性別): ${genderEl.value}`,
+        `6. 接收活动通知邮件: ${newsletterChecked ? '是' : '否（不接收）'}`,
+        '※ 请留意邮箱收件箱，收到 Niconico 验证码后请及时提供给我们。'
+      ].join('\n');
+
+      outputText.textContent = summary;
+      outputCard.classList.add('visible');
+      outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(outputText.textContent);
+        copyStatus.textContent = '已复制到剪贴板！';
+      } catch {
+        copyStatus.textContent = '自动复制失败，请手动选中文本复制。';
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([outputText.textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'niconico_regist_info.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      customPasswordInput.disabled = true;
+      genPwBtn.disabled = true;
+      document.querySelectorAll('.field').forEach((el) => el.classList.remove('has-error'));
+      outputCard.classList.remove('visible');
+      copyStatus.textContent = '';
+    });
+  </script>
+</body>
+</html>
